@@ -1,0 +1,88 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Savings Goals</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 p-10">
+
+<h1 class="text-2xl font-bold mb-4">Savings Goals</h1>
+
+<!-- ➕ Add Form -->
+<div class="bg-white p-4 rounded shadow mb-6">
+    <input id="name" placeholder="Goal name" class="border p-2 mr-2">
+    <input id="target" placeholder="Target" class="border p-2 mr-2">
+    <input id="current" placeholder="Current" class="border p-2 mr-2">
+    <input id="deadline" type="date" class="border p-2 mr-2">
+
+    <button onclick="addGoal()" class="bg-blue-500 text-white px-4 py-2 rounded">
+        Add
+    </button>
+</div>
+
+<!-- 📋 List -->
+<table class="w-full bg-white shadow rounded">
+    <thead>
+        <tr class="bg-gray-200">
+            <th class="p-2">Name</th>
+            <th>Target</th>
+            <th>Current</th>
+            <th>Deadline</th>
+            <th>Action</th>
+        </tr>
+    </thead>
+    <tbody id="table"></tbody>
+</table>
+
+<script>
+const API = "http://127.0.0.1:5000/goals";
+
+async function loadGoals() {
+    const res = await fetch(API);
+    const data = await res.json();
+
+    let html = "";
+    data.forEach(g => {
+        html += `
+        <tr>
+            <td class="p-2">${g.goal_name}</td>
+            <td>${g.target_amount}</td>
+            <td>${g.current_amount}</td>
+            <td>${g.deadline}</td>
+            <td>
+                <button onclick="deleteGoal(${g.id})" class="bg-red-500 text-white px-2 py-1">
+                    Delete
+                </button>
+            </td>
+        </tr>
+        `;
+    });
+
+    document.getElementById("table").innerHTML = html;
+}
+
+async function addGoal() {
+    await fetch(API, {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify({
+            goal_name: document.getElementById("name").value,
+            target_amount: document.getElementById("target").value,
+            current_amount: document.getElementById("current").value,
+            deadline: document.getElementById("deadline").value
+        })
+    });
+
+    loadGoals();
+}
+
+async function deleteGoal(id) {
+    await fetch(API + "/" + id, { method: "DELETE" });
+    loadGoals();
+}
+
+loadGoals();
+</script>
+
+</body>
+</html>
